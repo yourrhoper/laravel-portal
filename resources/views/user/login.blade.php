@@ -37,9 +37,10 @@
         @csrf
 
         <div class="input-group mb-3">
-          <input type="email" name="email" class="form-control" placeholder="Email" value="{{ old('email') }}">
+          <input type="text" name="login" class="form-control" placeholder="Email или логин"
+                 value="{{ old('login') }}" autocomplete="username">
           <div class="input-group-append">
-            <div class="input-group-text"><span class="fas fa-envelope"></span></div>
+            <div class="input-group-text"><span class="fas fa-user"></span></div>
           </div>
         </div>
 

@@ -41,6 +41,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 10px">№</th>
+                                <th>Обложка</th> {{-- <- новый столбец --}}
                                 <th>Название</th>
                                 <th>Краткое описание</th>
                                 <th>Тип</th>
@@ -59,6 +60,9 @@
                                     {{-- порядковый номер: считается при каждом показе страницы,
                                          поэтому после удаления записи нумерация сама сдвигается --}}
                                     <td>{{ $posts->firstItem() + $loop->index }}</td>
+                                    <td>
+                                        <img src="{{ $post->getImage() }}" alt="" class="img-thumbnail" width="60"> {{-- <- обложка --}}
+                                    </td>
                                     <td>{{ $post->title }}</td>
                                     <td style="min-width: 220px; white-space: normal;">
                                         {{ \Illuminate\Support\Str::limit($post->description, 80) }}
@@ -74,8 +78,20 @@
                                             <span class="text-muted">—</span>
                                         @endif
                                     </td>
-                                    <td>{{ $post->category?->title }}</td>
-                                    <td>{{ $post->tags->pluck('title')->join(', ') }}</td>
+                                    <td>
+                                        @if ($post->category)
+                                            <span class="badge" style="background-color: {{ $post->category->color }}; color: {{ $post->category->textColor() }}; font-size: 100%;">
+                                                {{ $post->category->title }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @foreach ($post->tags as $tag)
+                                            <span class="badge mb-1" style="background-color: {{ $tag->color }}; color: {{ $tag->textColor() }}; font-size: 100%;">
+                                                {{ $tag->title }}
+                                            </span>
+                                        @endforeach
+                                    </td>
                                     <td>{{ $post->sources_count }}</td>
                                     <td>{{ $post->views }}</td>
                                     <td>

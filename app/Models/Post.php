@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PostType;
 use App\Enums\Reliability;
+use Carbon\Carbon;
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -80,6 +81,17 @@ class Post extends Model
             return asset("no-image.png");
         }
         return asset("uploads/{$this->thumbnail}");
+    }
+
+    // дата создания в виде «24 July, 2017»
+    public function getPostDate()
+    {
+        return Carbon::createFromFormat('Y-m-d H:i:s', $this->created_at)->format('d F, Y');
+    }
+
+    public function scopeLike($query, $s)
+    {
+        return $query->where('title', 'LIKE', "%{$s}%");
     }
 
     public function scopePublished($query)

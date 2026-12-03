@@ -20,7 +20,7 @@ class PostController extends Controller
     public function index()
     {
         // 10 постов на страницу; withCount('sources') считает источники для столбца таблицы
-        $posts = Post::with(['category', 'tags'])->withCount('sources')->paginate(10);
+        $posts = Post::with(['category', 'tags'])->withCount('sources')->paginate(5); // 5 записей на странице
         return view('admin.posts.index', compact('posts'));
     }
 

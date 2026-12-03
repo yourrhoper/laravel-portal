@@ -5,11 +5,18 @@ use App\Http\Controllers\Admin\MainController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\PostController as SitePostController; // публичный контроллер: псевдоним, чтобы имена не совпали
+use App\Http\Controllers\CategoryController as SiteCategoryController;
+use App\Http\Controllers\TagController as SiteTagController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// публичная часть: главная, страница статьи, категория, тег
+Route::get('/', [SitePostController::class, 'index'])->name('home');
+Route::get('/article/{slug}', [SitePostController::class, 'show'])->name('posts.single');
+Route::get('/category/{slug}', [SiteCategoryController::class, 'show'])->name('categories.single');
+Route::get('/tag/{slug}', [SiteTagController::class, 'show'])->name('tags.single');
+Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 // админка: только для вошедших пользователей с is_admin = 1
 Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {

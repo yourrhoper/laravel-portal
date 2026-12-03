@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
+    // Формат логина как в Telegram: 5-32 символа, латинские буквы, цифры и «_»,
+    // начинается с буквы, не заканчивается на «_». Регистр не важен (храним в нижнем).
+    private const USERNAME_REGEX = '/^[a-z][a-z0-9_]{3,30}[a-z0-9]$/';
+
+    // приводим введённый логин к единому виду: без пробелов, без «@», в нижнем регистре
+    private function normalizeUsername(?string $value): string
+    {
+        return mb_strtolower(ltrim(trim((string) $value), '@'));
+    }
+
     // --- регистрация ---
 
     public function create()
@@ -17,14 +27,23 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        // нормализуем ДО проверки: «@My_Name» станет «my_name», и проверка уникальности сработает без учёта регистра
+        $request->merge(['username' => $this->normalizeUsername($request->username)]);
+
         $request->validate([
             'name' => 'required',
+            'username' => ['required', 'regex:' . self::USERNAME_REGEX, 'unique:users,username'],
             'email' => 'required|email|unique:users',
             'password' => 'required|confirmed', // поле password_confirmation должно совпадать
+        ], [
+            'username.required' => 'Укажите логин.',
+            'username.regex' => 'Логин: 5-32 символа, латинские буквы, цифры и «_», начинается с буквы, не заканчивается на «_».',
+            'username.unique' => 'Этот логин уже занят.',
         ]);
 
         $user = User::create([
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => bcrypt($request->password),
         ]);
@@ -45,15 +64,26 @@ class UserController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'login' => 'required',    // одно поле: email или логин
             'password' => 'required',
+        ], [
+            'login.required' => 'Введите email или логин.',
+            'password.required' => 'Введите пароль.',
         ]);
 
-        // attempt() ищет пользователя по email и сверяет пароль с хешем в базе
-        if (Auth::attempt([
-            'email' => $request->email,
-            'password' => $request->password,
-        ])) {
+        $login = trim($request->login);
+
+        // Определяем, что ввёл пользователь. В логине нет «@» в середине, поэтому строка в формате email
+        // не может оказаться логином, и наоборот: путаницы быть не может, скрытые поля не нужны.
+        if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $credentials = ['email' => $login];
+        } else {
+            $credentials = ['username' => $this->normalizeUsername($login)];
+        }
+        $credentials['password'] = $request->password;
+
+        // attempt() ищет пользователя по email или username и сверяет пароль с хешем в базе
+        if (Auth::attempt($credentials)) {
             $request->session()->regenerate(); // новый id сессии после входа
 
             session()->flash('success', 'Вы вошли в систему');
@@ -65,7 +95,7 @@ class UserController extends Controller
             }
         }
 
-        return redirect()->back()->with('error', 'Неверный логин или пароль');
+        return redirect()->back()->withInput($request->only('login'))->with('error', 'Неверный логин или пароль');
     }
 
     // --- выход ---

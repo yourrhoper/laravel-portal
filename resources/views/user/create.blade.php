@@ -39,6 +39,18 @@
           </div>
         </div>
 
+        <div class="input-group mb-1">
+          <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
+                 placeholder="Логин (как в Telegram)" value="{{ old('username') }}"
+                 autocomplete="username" maxlength="33">
+          <div class="input-group-append">
+            <div class="input-group-text"><span class="fas fa-at"></span></div>
+          </div>
+        </div>
+        <small class="text-muted d-block mb-3">
+          5-32 символа: латинские буквы, цифры и «_», начинается с буквы. Символ «@» можно не вводить.
+        </small>
+
         <div class="input-group mb-3">
           <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
                  placeholder="Email" value="{{ old('email') }}">

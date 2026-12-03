@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // короткое имя 'admin' для маршрутов (в старых версиях это делалось в app/Http/Kernel.php)
+        // короткое имя 'admin' для маршрутов
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);

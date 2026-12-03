@@ -11,7 +11,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::paginate(10);
+        $categories = Category::paginate(5); // 5 записей на странице
        // dd($categories);
         return view('admin.categories.index', compact('categories'));
     }
@@ -25,13 +25,14 @@ class CategoryController extends Controller
     {
         $request->validate([
             'title' => 'required',
+            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], // цвет в формате #RRGGBB
         ]);
 
-        Category::create($request->all());
+        Category::create($request->only(['title', 'color'])); // only: берём только нужные поля
 //        $request->session()->flash('success', 'Категория добавлена');
         return redirect()->route('categories.index')->with('success', 'Категория добавлена');
     }
-    
+
 
     public function show(string $id)
     {
@@ -47,19 +48,25 @@ class CategoryController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'title' => 'required'
+            'title' => 'required',
+            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
         ]);
         $category = Category::find($id);
         // $category->slug = null;
-        $category->update($request->all());
+        $category->update($request->only(['title', 'color']));
         return redirect()->route('categories.index')->with('success', 'Изменения сохранены');
     }
 
     public function destroy(string $id)
     {
-        //        $category = Category::find($id);
-        //        $category->delete();
-        Category::destroy($id);
+        $category = Category::findOrFail($id);
+
+        // категорию, в которой есть посты, удалять нельзя
+        if ($category->posts->count()) {
+            return redirect()->route('categories.index')->with('error', 'Ошибка! У категории есть записи');
+        }
+
+        $category->delete();
         return redirect()->route('categories.index')->with('success', 'Категория удалена');
     }
 }
