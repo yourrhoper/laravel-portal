@@ -8,19 +8,14 @@
                     <div class="collapse navbar-collapse" id="navbarCollapse">
                         <ul class="navbar-nav mr-auto">
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('home') }}">Home</a>
+                                <a class="nav-link" href="{{ route('home') }}">Главная</a>
+                            </li>
+                            {{-- страницы, которых пока нет (заглушки) --}}
+                            <li class="nav-item">
+                                <a class="nav-link" href="#">Хронология</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('categories.single', ['slug' => 'marketing']) }}">Marketing</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('categories.single', ['slug' => 'make-money']) }}">Make Money</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Blog</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Contact Us</a>
+                                <a class="nav-link" href="#">Календарь заседаний</a>
                             </li>
                         </ul>
                         {{-- ссылки входа/выхода (добавлено для проекта; в шаблоне их нет) --}}
@@ -43,6 +38,14 @@
                         <style>
                             .market-header .form-inline .form-control.is-invalid {
                                 border: 2px solid red;
+                            }
+                            /* пункты меню и поиск не переносятся на вторую строку (на широких экранах) */
+                            @media (min-width: 768px) {
+                                .market-header .navbar-collapse { flex-wrap: nowrap; }
+                                .market-header .nav-link { white-space: nowrap; }
+                                .market-header .form-inline { flex-wrap: nowrap; }
+                                .market-header .form-inline .form-control { width: 160px; min-width: 0; }
+                                .market-header .form-inline .btn { white-space: nowrap; }
                             }
                         </style>
                     </div>

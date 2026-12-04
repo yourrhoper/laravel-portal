@@ -88,11 +88,8 @@ class UserController extends Controller
 
             session()->flash('success', 'Вы вошли в систему');
 
-            if (Auth::user()->is_admin) {
-                return redirect()->route('admin.index');
-            } else {
-                return redirect()->route('home');
-            }
+            // и админ, и обычный пользователь попадают на главную (в админку ведёт ссылка в шапке)
+            return redirect()->route('home');
         }
 
         return redirect()->back()->withInput($request->only('login'))->with('error', 'Неверный логин или пароль');
@@ -100,9 +97,15 @@ class UserController extends Controller
 
     // --- выход ---
 
-    public function logout()
+    public function logout(Request $request)
     {
-        Auth::logout();
-        return redirect()->route('login.create');
+        Auth::logout();                          // снимаем авторизацию
+        $request->session()->invalidate();       // уничтожаем сессию целиком
+        $request->session()->regenerateToken();  // новый CSRF-токен
+
+        // сообщение кладём уже в НОВУЮ сессию, иначе оно пропало бы вместе со старой
+        session()->flash('success', 'Вы вышли из системы');
+
+        return redirect()->route('home');
     }
 }

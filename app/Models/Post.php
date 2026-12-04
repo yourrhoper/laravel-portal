@@ -40,11 +40,6 @@ class Post extends Model
         return $this->hasMany(Source::class);
     }
 
-        /**
-     * Return the sluggable configuration array for this model.
-     *
-     * @return array
-     */
     public function sluggable(): array
     {
         return [
@@ -55,23 +50,22 @@ class Post extends Model
     }
 
     // загрузка картинки: общий код для store() и update()
-    // $remove — явный запрос на удаление текущей картинки без замены (чекбокс в форме)
     public static function uploadImage(Request $request, $image = null, bool $remove = false)
     {
         if ($request->hasFile('thumbnail')) {
             if ($image) {
-                Storage::delete($image); // заменяем: старый файл удаляем
+                Storage::delete($image);
             }
             $folder = date('Y-m-d');
             return $request->file('thumbnail')->store("images/{$folder}");
         }
 
         if ($remove && $image) {
-            Storage::delete($image); // <- явное удаление без замены
+            Storage::delete($image);
             return null;
         }
 
-        return $image; // ни файла, ни флага удаления: оставляем как было
+        return $image;
     }
 
     // адрес картинки для шаблонов
@@ -83,7 +77,6 @@ class Post extends Model
         return asset("uploads/{$this->thumbnail}");
     }
 
-    // дата создания в виде «24 July, 2017»
     public function getPostDate()
     {
         return Carbon::createFromFormat('Y-m-d H:i:s', $this->created_at)->format('d F, Y');

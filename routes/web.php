@@ -11,7 +11,7 @@ use App\Http\Controllers\TagController as SiteTagController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 
-// публичная часть: главная, страница статьи, категория, тег
+// клиентская часть: главная, страница статьи, категория, тег
 Route::get('/', [SitePostController::class, 'index'])->name('home');
 Route::get('/article/{slug}', [SitePostController::class, 'show'])->name('posts.single');
 Route::get('/category/{slug}', [SiteCategoryController::class, 'show'])->name('categories.single');
