@@ -1,8 +1,11 @@
 {{-- Блок «Источники» в конце публичной страницы поста.
      Подключение: @include('partials.post-sources', ['post' => $post]) --}}
 @if ($post->sources->isNotEmpty())
-    <section class="post-sources mt-4 pt-3 border-top">
-        <h4>Источники</h4>
+    <section class="post-sources mt-4 pt-3" aria-labelledby="post-sources-heading">
+        <div class="post-badges mb-2">
+            <h4 class="mb-0" id="post-sources-heading">Источники</h4>
+            @include('partials.post-reliability', ['reliability' => $post->reliability])
+        </div>
         <ol class="pl-3">
             @foreach ($post->sources as $source)
                 <li class="mb-3">

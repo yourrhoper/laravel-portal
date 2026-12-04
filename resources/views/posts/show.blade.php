@@ -12,7 +12,10 @@
                                     <li class="breadcrumb-item active" title="{{ $post->title }}">{{ \Illuminate\Support\Str::limit($post->title, 40, '…') }}</li>
                                 </ol>
 
-                                <span class="color-yellow"><a href="{{ route('categories.single', ['slug' => $post->category->slug]) }}" title="">{{ $post->category->title }}</a></span>
+                                <div class="post-badges">
+                                    <span class="color-yellow"><a href="{{ route('categories.single', ['slug' => $post->category->slug]) }}">{{ $post->category->title }}</a></span>
+                                    @include('partials.post-reliability', ['reliability' => $post->reliability])
+                                </div>
 
                                 <h3>{{ $post->title }}</h3>
 
@@ -27,17 +30,19 @@
                                 {!! $post->content !!}
                             </div><!-- end content -->
 
-                            <div class="blog-title-area">
-                                @if ($post->tags->count())
-                                    <div class="tag-cloud-single">
-                                        <span>Tags</span>
-                                        @foreach ($post->tags as $tag)
-                                            <small><a href="{{ route('tags.single', ['slug' => $tag->slug]) }}" title="">{{ $tag->title }}</a></small>
-                                        @endforeach
-                                    </div><!-- end meta -->
-                                @endif
+                            @include('partials.post-sources', ['post' => $post])
 
-                            </div><!-- end title -->
+                            @if ($post->tags->isNotEmpty())
+                                <div class="post-badges mt-4">
+                                    <span>Теги</span>
+                                    @foreach ($post->tags as $tag)
+                                        <a class="badge post-badge" href="{{ route('tags.single', ['slug' => $tag->slug]) }}"
+                                           style="background-color: {{ $tag->color ?? '#6c757d' }}; color: {{ $tag->textColor() }};">
+                                            {{ $tag->title }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
 
                         </div><!-- end page-wrapper -->
 
@@ -47,6 +52,12 @@
                             .blog-content figure img { max-width: 100%; height: auto; }
                             .blog-content figcaption { margin-top: .5rem; font-size: .875rem; font-style: italic; color: #777; }
                             .blog-content video, .blog-content iframe { max-width: 100%; }
+                            .post-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+                            .blog-title-area .post-badges > span { margin: 0; }
+                            .post-badge { max-width: 100%; padding: .35em .6em; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+                            .post-badge[href]:hover, .post-badge[href]:focus { text-decoration: underline; }
+                            .post-sources { border-top: 1px solid #e9ecef; }
+                            .post-sources a { overflow-wrap: anywhere; }
                         </style>
 
                         <script>
