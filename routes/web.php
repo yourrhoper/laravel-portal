@@ -1,15 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\MainController;
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\MainController;
 use App\Http\Controllers\Admin\PostController;
-use App\Http\Controllers\PostController as SitePostController; // публичный контроллер: псевдоним, чтобы имена не совпали
+use App\Http\Controllers\Admin\PostVideoController;
+use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\CategoryController as SiteCategoryController;
-use App\Http\Controllers\TagController as SiteTagController;
+use App\Http\Controllers\PostController as SitePostController; // публичный контроллер: псевдоним, чтобы имена не совпали
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TagController as SiteTagController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // клиентская часть: главная, страница статьи, категория, тег
 Route::get('/', [SitePostController::class, 'index'])->name('home');
@@ -24,6 +25,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'admin'], function () {
     Route::resource('categories', CategoryController::class);
     Route::resource('tags', TagController::class);
     Route::post('/posts/upload-image', [PostController::class, 'uploadImage'])->name('posts.upload-image');
+    Route::post('/posts/upload-video', PostVideoController::class)->name('posts.upload-video');
     Route::resource('posts', PostController::class);
 });
 

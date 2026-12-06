@@ -1,0 +1,74 @@
+.post-editor,
+.post-editor-carousel,
+.post-editor-media {
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+}
+
+.post-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem;
+    background: #f8f9fa;
+}
+
+.post-editor-toolbar [aria-pressed="true"] {
+    color: #fff;
+    background: #5a6268;
+}
+
+.post-editor .tiptap {
+    min-height: 20rem;
+    padding: .75rem;
+    overflow-wrap: anywhere;
+}
+
+.post-editor-carousel,
+.post-editor-media {
+    margin: .5rem 0;
+}
+
+.post-editor-carousel > div + div {
+    padding: 0 .5rem;
+}
+
+.post-editor-media figure,
+.post-editor-media p {
+    margin: .5rem auto;
+    max-width: 100%;
+    text-align: center;
+}
+
+.post-editor-media img,
+.post-editor-media video {
+    max-width: 100%;
+    height: auto;
+}
+
+.post-editor-media figure[style] img {
+    width: 100%;
+}
+
+.post-editor-media figcaption {
+    color: #555;
+    font-size: .875rem;
+}
+
+.post-media-dialog {
+    width: min(32rem, calc(100% - 2rem));
+    max-height: 90vh;
+    padding: 1.25rem;
+    border: 1px solid #ced4da;
+    border-radius: .5rem;
+}
+
+.post-media-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.post-media-dialog [hidden],
+.post-editor [hidden] {
+    display: none !important;
+}

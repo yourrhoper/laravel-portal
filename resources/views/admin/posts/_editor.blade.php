@@ -1,103 +1,82 @@
-@push('styles')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.css">
-<style>
-    /* подписи к картинкам внутри редактора выглядят так же, как на сайте */
-    .note-editable figure { margin: 1rem auto; text-align: center; }
-    .note-editable figcaption { font-size: .875rem; font-style: italic; color: #777; }
-</style>
-@endpush
-
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/lang/summernote-ru-RU.min.js"></script>
-<script>
-$(function () {
-    // своя кнопка «Подпись» во всплывающей панели картинки:
-    // оборачивает <img> в <figure> и добавляет/меняет/удаляет <figcaption>
-    const CaptionButton = function (context) {
-        const ui = $.summernote.ui;
-        const $editable = context.layoutInfo.editable;
+    <div id="post-editor" class="post-editor" hidden>
+        <div class="post-editor-toolbar" aria-label="Форматирование текста">
+            <label class="sr-only" for="post-editor-heading">Стиль абзаца</label>
+            <select id="post-editor-heading" class="form-control form-control-sm w-auto">
+                <option value="0">Текст</option>
+                <option value="2">Заголовок 2</option>
+                <option value="3">Заголовок 3</option>
+                <option value="4">Заголовок 4</option>
+                <option value="5">Заголовок 5</option>
+                <option value="6">Заголовок 6</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleBold" aria-label="Полужирный"><b>Ж</b></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleItalic" aria-label="Курсив"><i>К</i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleUnderline" aria-label="Подчёркнутый"><u>Ч</u></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleStrike" aria-label="Зачёркнутый"><s>З</s></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleBulletList" aria-label="Маркированный список"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleOrderedList" aria-label="Нумерованный список"><i class="fas fa-list-ol" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="toggleBlockquote" aria-label="Цитата"><i class="fas fa-quote-right" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-link>Ссылка</button>
+            <label class="sr-only" for="post-editor-align">Выравнивание</label>
+            <select id="post-editor-align" class="form-control form-control-sm w-auto">
+                <option value="left">По левому краю</option>
+                <option value="center">По центру</option>
+                <option value="right">По правому краю</option>
+                <option value="justify">По ширине</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="undo" aria-label="Отменить"><i class="fas fa-undo" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-command="redo" aria-label="Повторить"><i class="fas fa-redo" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-media="image">Изображение</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-media="video">Видео</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-media="carousel">Карусель</button>
+        </div>
+        <div data-editor-content></div>
+    </div>
 
-        return ui.button({
-            contents: '<i class="note-icon-pencil"></i> Подпись',
-            tooltip: 'Подпись к изображению',
-            click: function () {
-                const $img = $($editable.data('target')); // выбранная (кликнутая) картинка
-                if (!$img.length) return;
+    <dialog id="post-media-dialog" class="post-media-dialog" aria-labelledby="post-media-title"
+            data-image-url="{{ route('posts.upload-image') }}"
+            data-video-url="{{ route('posts.upload-video') }}" data-csrf="{{ csrf_token() }}">
+        <form>
+            <h4 id="post-media-title"></h4>
+            <label class="d-block" data-file-row>Файл
+                <input class="form-control-file" name="files" type="file">
+                <small class="form-text text-muted" data-file-hint></small>
+            </label>
+            <label class="d-block" data-url-row>Ссылка
+                <input class="form-control" name="url" type="text" inputmode="url">
+            </label>
+            <label class="d-block" data-alt-row>Альтернативный текст
+                <input class="form-control" name="alt" type="text">
+            </label>
+            <label class="d-block" data-poster-row>Ссылка на обложку MP4/WebM
+                <input class="form-control" name="poster" type="text" inputmode="url">
+            </label>
+            <label class="d-block">Подпись
+                <input class="form-control" name="caption" type="text">
+            </label>
+            <label class="d-block" data-width-row>Ширина
+                <select class="form-control" name="width">
+                    <option value="">По размеру медиа</option>
+                    <option value="25%">25%</option>
+                    <option value="50%">50%</option>
+                    <option value="75%">75%</option>
+                    <option value="100%">На всю ширину</option>
+                </select>
+            </label>
+            <label class="d-block" data-playback-row>Воспроизведение
+                <select class="form-control" name="playback">
+                    <option value="manual">По нажатию</option>
+                    <option value="auto">Авто без звука</option>
+                </select>
+            </label>
+            <p class="text-danger" data-media-error role="alert"></p>
+            <div class="d-flex justify-content-end">
+                <button class="btn btn-secondary mr-2" type="button" data-cancel>Отмена</button>
+                <button class="btn btn-primary" type="submit" data-save>Вставить</button>
+            </div>
+        </form>
+    </dialog>
 
-                let $fig = $img.closest('figure');
-                const current = $fig.find('figcaption').text();
-                let text = prompt('Подпись к изображению (пусто — убрать подпись):', current);
-                if (text === null) return; // нажали «Отмена»
-                text = text.trim();
-
-                if (!$fig.length) {
-                    if (!text) return;
-                    $img.wrap('<figure></figure>');
-                    $fig = $img.parent();
-                }
-                $fig.find('figcaption').remove();
-
-                if (text) {
-                    $('<figcaption></figcaption>').text(text).appendTo($fig);
-                } else {
-                    $fig.replaceWith($img); // подписи нет — снимаем обёртку
-                }
-
-                context.triggerEvent('change', $editable.html()); // чтобы текст попал в поле формы
-            }
-        }).render();
-    };
-
-    // визуальный редактор для поля «Текст»
-    $('#content').summernote({
-        lang: 'ru-RU',
-        height: 400,
-        buttons: { caption: CaptionButton },
-        popover: {
-            image: [
-                ['resize', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
-                ['float', ['floatLeft', 'floatRight', 'floatNone']],
-                ['caption', ['caption']],
-                ['remove', ['removeMedia']]
-            ]
-        },
-        callbacks: {
-            onImageUpload: function (files) {
-                for (let i = 0; i < files.length; i++) {
-                    uploadImage(files[i]);
-                }
-            }
-        }
-    });
-
-    // загрузка картинки на сервер и вставка её адреса в текст
-    function uploadImage(file) {
-        const data = new FormData();
-        data.append('image', file);
-        data.append('_token', '{{ csrf_token() }}');
-
-        $.ajax({
-            url: '{{ route('posts.upload-image') }}',
-            method: 'POST',
-            data: data,
-            processData: false,
-            contentType: false,
-            success: function (res) {
-                $('#content').summernote('insertImage', res.url, function ($img) {
-                    $img.css('max-width', '100%');
-                });
-            },
-            error: function (xhr) {
-                alert(xhr.responseJSON?.message ?? 'Не удалось загрузить изображение');
-            }
-        });
-    }
-
-    // показать имя выбранного файла в поле custom-file
-    $('.custom-file-input').on('change', function () {
-        $(this).next('.custom-file-label').text(this.files[0] ? this.files[0].name : 'Выберите файл');
-    });
-});
-</script>
+    @vite('resources/js/post-editor.js')
 @endpush
