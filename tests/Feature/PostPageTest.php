@@ -36,9 +36,12 @@ class PostPageTest extends TestCase
                 'Источники',
                 'Подтверждено документом',
                 'Судебное решение',
+                'Открыть источник',
                 'Цитата из решения',
+                'Теги',
             ])
             ->assertSee('href="https://example.com/decision"', false)
+            ->assertDontSeeText('https://example.com/decision')
             ->assertSeeInOrder([
                 'href="'.route('tags.single', $courtTag->slug).'"',
                 'background-color: #f0d477; color: #212529;',

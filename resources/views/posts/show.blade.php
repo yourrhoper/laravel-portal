@@ -33,15 +33,17 @@
                             @include('partials.post-sources', ['post' => $post])
 
                             @if ($post->tags->isNotEmpty())
-                                <div class="post-badges mt-4">
-                                    <span>Теги</span>
-                                    @foreach ($post->tags as $tag)
-                                        <a class="badge post-badge" href="{{ route('tags.single', ['slug' => $tag->slug]) }}"
-                                           style="background-color: {{ $tag->color ?? '#6c757d' }}; color: {{ $tag->textColor() }};">
-                                            {{ $tag->title }}
-                                        </a>
-                                    @endforeach
-                                </div>
+                                <section class="post-details-section mt-4 pt-3" aria-labelledby="post-tags-heading">
+                                    <h4 class="mb-2" id="post-tags-heading">Теги</h4>
+                                    <div class="post-badges">
+                                        @foreach ($post->tags as $tag)
+                                            <a class="badge post-badge" href="{{ route('tags.single', ['slug' => $tag->slug]) }}"
+                                               style="background-color: {{ $tag->color ?? '#6c757d' }}; color: {{ $tag->textColor() }};">
+                                                {{ $tag->title }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </section>
                             @endif
 
                         </div><!-- end page-wrapper -->
@@ -64,8 +66,8 @@
                             .blog-title-area .post-badges > span { margin: 0; }
                             .post-badge { max-width: 100%; padding: .35em .6em; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
                             .post-badge[href]:hover, .post-badge[href]:focus { text-decoration: underline; }
-                            .post-sources { border-top: 1px solid #e9ecef; }
-                            .post-sources a { overflow-wrap: anywhere; }
+                            .post-details-section { border-top: 1px solid #e9ecef; }
+                            .post-details-section .post-source-link { text-decoration: underline; }
                         </style>
 
                         <script src="{{ asset('assets/front/js/post-media.js') }}" defer></script>

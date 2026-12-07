@@ -1,7 +1,7 @@
 {{-- Блок «Источники» в конце публичной страницы поста.
      Подключение: @include('partials.post-sources', ['post' => $post]) --}}
 @if ($post->sources->isNotEmpty())
-    <section class="post-sources mt-4 pt-3" aria-labelledby="post-sources-heading">
+    <section class="post-details-section mt-4 pt-3" aria-labelledby="post-sources-heading">
         <div class="post-badges mb-2">
             <h4 class="mb-0" id="post-sources-heading">Источники</h4>
             @include('partials.post-reliability', ['reliability' => $post->reliability])
@@ -14,7 +14,7 @@
 
                     @if ($source->url)
                         <div>
-                            <a href="{{ $source->url }}" target="_blank" rel="noopener noreferrer">{{ $source->url }}</a>
+                            <a class="post-source-link" href="{{ $source->url }}" target="_blank" rel="noopener noreferrer">Открыть источник</a>
                         </div>
                     @endif
 
