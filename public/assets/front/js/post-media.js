@@ -4,7 +4,9 @@ document.querySelectorAll('.blog-content').forEach((post) => {
     videos.forEach((video) => {
         video.controls = true;
         video.playsInline = true;
-        if (video.closest('[data-playback]')?.dataset.playback !== 'manual') video.muted = true;
+        const mode = video.closest('[data-playback]')?.dataset.playback;
+        if (mode !== 'manual') video.muted = true;
+        if (mode === 'auto') video.loop = true;
     });
 
     post.querySelectorAll('iframe[src]').forEach((frame) => {
@@ -16,6 +18,11 @@ document.querySelectorAll('.blog-content').forEach((post) => {
 
         url.searchParams.set('autoplay', '1');
         url.searchParams.set(youtube ? 'mute' : 'muted', '1');
+        if (mode === 'auto') {
+            url.searchParams.set('loop', '1');
+            const videoId = youtube && url.pathname.match(/^\/embed\/([\w-]{11})\/?$/)?.[1];
+            if (videoId) url.searchParams.set('playlist', videoId);
+        }
         frame.allow = 'autoplay; fullscreen; picture-in-picture';
         autoplayFrames.set(frame, url.href);
     });

@@ -67,7 +67,7 @@
             <label class="d-block" data-playback-row>Воспроизведение
                 <select class="form-control" name="playback">
                     <option value="manual">По нажатию</option>
-                    <option value="auto">Авто без звука</option>
+                    <option value="auto">Авто без звука, по кругу</option>
                 </select>
             </label>
             <p class="text-danger" data-media-error role="alert"></p>
