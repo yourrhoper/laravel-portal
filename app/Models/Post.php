@@ -7,6 +7,7 @@ use App\Enums\Reliability;
 use Carbon\Carbon;
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,13 +19,13 @@ class Post extends Model
     protected $fillable = [
         'title', 'description', 'content',
         'category_id', 'user_id', 'thumbnail', 'published_at',
-        'type', 'reliability', // <- тип поста и метка достоверности
+        'type', 'reliability', // тип поста и метка достоверности
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
-        'type' => PostType::class,           // <- в коде это объект PostType, в БД строка
-        'reliability' => Reliability::class, // <- то же для метки (может быть null)
+        'type' => PostType::class,           // в коде это объект PostType, в БД строка
+        'reliability' => Reliability::class, // то же для метки (может быть null)
     ];
 
     public function tags() {
@@ -33,6 +34,16 @@ class Post extends Model
 
     public function category() {
         return $this->belongsTo(Category::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function allowsComments(): bool
+    {
+        return $this->category?->slug === 'novosti'; // комментировать только если новости
     }
 
     // <- у поста много источников

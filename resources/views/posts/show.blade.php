@@ -46,6 +46,10 @@
                                 </section>
                             @endif
 
+                            @if ($comments !== null)
+                                @include('partials.post-comments')
+                            @endif
+
                         </div><!-- end page-wrapper -->
 
                         <style>
@@ -68,6 +72,8 @@
                             .post-badge[href]:hover, .post-badge[href]:focus { text-decoration: underline; }
                             .post-details-section { border-top: 1px solid #e9ecef; }
                             .post-details-section .post-source-link { text-decoration: underline; }
+                            .post-comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+                            .post-comment-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
                         </style>
 
                         <script src="{{ asset('assets/front/js/post-media.js') }}" defer></script>
